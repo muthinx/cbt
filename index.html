@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login CBT - Kementerian Agama Republik Indonesia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+
+    <header class="top-header">
+        <div class="header-left">
+            <div class="logo-kemenag">
+                <i class="fa-solid fa-star-and-crescent"></i>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">CBT</span>
+                <span class="brand-subtitle">Kementerian Agama<br>Republik Indonesia</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h1>Masuk CBT</h1>
+                <p>Pilih jenis akun Anda untuk melanjutkan</p>
+            </div>
+
+            <!-- Tab Pilihan Role -->
+            <div class="login-tabs">
+                <button class="login-tab active" data-tab="santri">
+                    <i class="fa-solid fa-user-graduate"></i> Santri
+                </button>
+                <button class="login-tab" data-tab="staff">
+                    <i class="fa-solid fa-user-shield"></i> Admin / Proktor
+                </button>
+            </div>
+
+            <!-- Pesan Error / Info -->
+            <div id="loginMessage" class="login-message hidden"></div>
+
+            <!-- Form Login Santri (NISN + NISM) -->
+            <form id="santriLoginForm" class="login-form">
+                <div class="form-group">
+                    <label for="santriNisn">NISN</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="text" id="santriNisn" placeholder="Masukkan NISN" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="santriNism">NISM (Password)</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="santriNism" placeholder="Masukkan NISM" required autocomplete="current-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" id="btnLoginSantri">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk sebagai Santri
+                </button>
+            </form>
+
+            <!-- Form Login Admin / Proktor (Email + Password) -->
+            <form id="staffLoginForm" class="login-form hidden">
+                <div class="form-group">
+                    <label for="staffEmail">Email</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="staffEmail" placeholder="nama@email.com" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="staffPassword">Password</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="staffPassword" placeholder="Masukkan password" required autocomplete="current-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" id="btnLoginStaff">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk sebagai Admin / Proktor
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <script type="module" src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Santri - Kementerian Agama Republik Indonesia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="santri-page">
+
+    <!-- Header Utama -->
+    <header class="top-header">
+        <div class="header-left">
+            <div class="logo-kemenag">
+                <i class="fa-solid fa-star-and-crescent"></i>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">CBT</span>
+                <span class="brand-subtitle">Kementerian Agama<br>Republik Indonesia</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="btn-keluar" id="btnLogout">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- TAMPILAN 1: DASBOR KARTU UJIAN SANTRI                                -->
+    <!-- ===================================================================== -->
+    <div id="santriDashboardView">
+        <section class="welcome-banner">
+            <div class="welcome-container">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="user-text">
+                        <h1>Selamat Datang</h1>
+                        <p id="santriBannerIdentity">NAMA SANTRI - NISN (KELAS)</p>
+                    </div>
+                </div>
+                <button class="btn-refresh" id="btnRefreshUjian">
+                    <i class="fa-solid fa-rotate-right"></i> Refresh Ujian
+                </button>
+            </div>
+        </section>
+
+        <main class="dashboard-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Ujian Tersedia</h2>
+                    <p>(klik untuk mengikuti ujian)</p>
+                </div>
+                <i class="fa-solid fa-circle-exclamation warning-icon"></i>
+            </div>
+
+            <div class="exam-grid" id="santriExamGrid">
+                <!-- Kartu ujian di-generate oleh santri.js sesuai kelas santri -->
+                <div class="text-center w-100">Memuat daftar ujian...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAMPILAN 2: HALAMAN PENGERJAAN SOAL                                  -->
+    <!-- ===================================================================== -->
+    <div id="santriQuizView" class="hidden">
+        <div class="sub-header">
+            <div class="sub-header-left">
+                <span class="ujian-title" id="quizExamTitle">Latihan CBT</span>
+            </div>
+            <div class="sub-header-right">
+                <div class="timer-box">
+                    <span id="quizTimerDisplay">00:00:00</span>
+                    <i class="fa-regular fa-clock timer-icon"></i>
+                    <i class="fa-solid fa-chart-simple signal-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <main class="main-container">
+            <!-- Kolom Kiri: Soal & Jawaban -->
+            <section class="left-column">
+                <div class="card question-card">
+                    <div class="question-header">
+                        <span class="question-number" id="questionNumberLabel">Nomor Soal 1</span>
+                    </div>
+                    <div class="question-body arabic-text" id="questionText">
+                        ...
+                    </div>
+                </div>
+
+                <div class="card answer-card">
+                    <div class="answer-header">
+                        <span>Jawaban</span>
+                    </div>
+                    <div class="options-list" id="optionsContainer">
+                        <!-- Opsi A-D di-generate JS -->
+                    </div>
+                </div>
+
+                <div class="card nav-card">
+                    <button class="btn btn-prev" id="btnPrev">
+                        <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                    </button>
+                    <button class="btn btn-doubt" id="btnDoubt">
+                        Ragu-ragu
+                    </button>
+                    <button class="btn btn-next" id="btnNext">
+                        Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="card nav-card finish-bar">
+                    <span class="finish-note">Pastikan seluruh jawaban telah diperiksa sebelum menekan tombol selesai.</span>
+                    <button class="btn btn-finish" id="btnFinishExam">
+                        <i class="fa-solid fa-check-double"></i> Selesai
+                    </button>
+                </div>
+            </section>
+
+            <!-- Kolom Kanan: Sidebar -->
+            <aside class="right-column">
+                <div class="card identity-card">
+                    <h3 class="sidebar-title">Identitas Peserta</h3>
+                    <p class="participant-name" id="sidebarSantriName">Peserta</p>
+                    <p class="model-soal" id="sidebarSantriMeta">NISN - Kelas</p>
+                </div>
+
+                <div class="card font-card">
+                    <div class="font-controls">
+                        <button class="font-btn small" data-size="small">A</button>
+                        <button class="font-btn medium active" data-size="medium">A</button>
+                        <button class="font-btn large" data-size="large">A</button>
+                    </div>
+                </div>
+
+                <div class="card list-card">
+                    <h3 class="sidebar-title">List Nomor Soal</h3>
+                    <div class="number-grid-wrapper">
+                        <div class="number-grid" id="numberGrid"></div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: INPUT TOKEN UJIAN                                           -->
+    <!-- ===================================================================== -->
+    <div id="tokenModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3><i class="fa-solid fa-key"></i> Masukkan Token Ujian</h3>
+            <p id="tokenModalExamName" class="modal-subtitle"></p>
+            <p class="modal-desc">Minta token 6 digit kepada Proktor/Admin. Setelah valid, layar akan otomatis masuk mode layar penuh (fullscreen).</p>
+            <input type="text" id="tokenInput" class="token-input" maxlength="6" placeholder="000000" inputmode="numeric" autocomplete="off">
+            <p id="tokenErrorMsg" class="error-text hidden"></p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btnCancelToken">Batal</button>
+                <button class="btn btn-primary" id="btnSubmitToken">Masuk Ujian</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: PERINGATAN ANTI-CHEAT                                       -->
+    <!-- ===================================================================== -->
+    <div id="warningModal" class="modal-overlay hidden">
+        <div class="modal-box warning-box">
+            <h3><i class="fa-solid fa-triangle-exclamation"></i> Peringatan Pelanggaran</h3>
+            <p id="warningMessage">Anda terdeteksi keluar dari layar ujian atau keluar mode fullscreen!</p>
+            <p class="warning-count">Total Pelanggaran: <strong id="violationCounter">0</strong></p>
+            <p class="modal-desc">Pelanggaran telah dicatat dan dilaporkan ke Proktor. Harap kembali ke mode layar penuh.</p>
+            <div class="modal-actions">
+                <button class="btn btn-warning" id="btnBackFullscreen">
+                    <i class="fa-solid fa-expand"></i> Kembali Fullscreen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: KONFIRMASI SELESAI UJIAN                                    -->
+    <!-- ===================================================================== -->
+    <div id="finishModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3><i class="fa-solid fa-circle-question"></i> Konfirmasi Selesai</h3>
+            <p class="modal-desc">Apakah Anda yakin ingin menyelesaikan ujian ini? Setelah diselesaikan, jawaban tidak dapat diubah lagi.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btnCancelFinish">Batal</button>
+                <button class="btn btn-danger" id="btnConfirmFinish">Ya, Yakin Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="santri.js"></script>
+</body>
+</html>

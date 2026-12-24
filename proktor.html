@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Proktor - CBT Kemenag</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="proktor-page">
+
+    <header class="top-header">
+        <div class="header-left">
+            <div class="logo-kemenag">
+                <i class="fa-solid fa-star-and-crescent"></i>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">CBT</span>
+                <span class="brand-subtitle">Kementerian Agama<br>Republik Indonesia</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <span class="header-user" id="proktorHeaderName">Proktor</span>
+            <button class="btn-keluar" id="btnLogout">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+    </header>
+
+    <div class="sub-header">
+        <div class="sub-header-left">
+            <span class="ujian-title">Panel Pengawas / Proktor</span>
+        </div>
+        <div class="sub-header-right">
+            <span class="role-badge">PROKTOR</span>
+        </div>
+    </div>
+
+    <main class="panel-container">
+
+        <!-- Baris Atas: Pilih Ujian & Kotak Token -->
+        <div class="panel-grid-2">
+            <!-- Pemilih Ujian -->
+            <div class="card panel-card">
+                <h2><i class="fa-solid fa-book-open"></i> Pilih Ujian yang Diawasi</h2>
+                <div class="form-group mt-10">
+                    <select id="proktorSelectExam" class="form-select">
+                        <option value="">-- Pilih Ujian --</option>
+                    </select>
+                </div>
+                <p class="card-desc mt-10">
+                    Status Ujian: <strong id="proktorExamStatus">-</strong> | 
+                    Mapel: <strong id="proktorExamMapel">-</strong> | 
+                    Kelas: <strong id="proktorExamKelas">-</strong>
+                </p>
+            </div>
+
+            <!-- Kotak Token (Muncul/Hilang sesuai generasi Admin) -->
+            <div class="card panel-card token-card hidden" id="proktorTokenBox">
+                <h2><i class="fa-solid fa-key"></i> Token Ujian Aktif</h2>
+                <div class="token-display-wrapper">
+                    <input type="text" id="proktorTokenDisplay" class="token-textbox" readonly value="------">
+                    <div class="token-meta">
+                        <span>Sisa Waktu Token:</span>
+                        <strong id="proktorTokenCountdown">00:00</strong>
+                    </div>
+                </div>
+                <p class="card-desc">Token dibuat oleh Admin dan berlaku 10 menit. Santri yang terlambat harus menghubungi Admin untuk generate ulang.</p>
+            </div>
+            <div class="card panel-card token-empty-card" id="proktorTokenEmpty">
+                <h2><i class="fa-solid fa-key"></i> Token Ujian</h2>
+                <p class="card-desc">Belum ada token aktif untuk ujian ini. Menunggu Admin melakukan generate token.</p>
+            </div>
+        </div>
+
+        <!-- Tabel Monitor Santri Real-time -->
+        <div class="card panel-card mt-20">
+            <div class="card-header-row">
+                <h2><i class="fa-solid fa-satellite-dish"></i> Monitor Santri (Real-time)</h2>
+                <div class="monitor-summary">
+                    <span>Total: <strong id="monTotalSantri">0</strong></span>
+                    <span>Mengerjakan: <strong id="monMengerjakan">0</strong></span>
+                    <span>Selesai: <strong id="monSelesai">0</strong></span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table" id="proktorMonitorTable">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Santri</th>
+                            <th>NISN</th>
+                            <th>Kelas</th>
+                            <th>Status</th>
+                            <th>Progres Soal</th>
+                            <th>Pelanggaran</th>
+                            <th>Nilai</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="proktorMonitorBody">
+                        <tr><td colspan="9" class="text-center">Pilih ujian terlebih dahulu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Panel Aksi Nilai Massal -->
+        <div class="card panel-card mt-20">
+            <h2><i class="fa-solid fa-calculator"></i> Generate Nilai Santri (Selesai)</h2>
+            <p class="card-desc">Nilai dihitung menggunakan kunci jawaban rahasia. Santri tidak dapat melihat nilai. Proktor dapat generate ulang jika diperlukan.</p>
+            <div class="action-row mt-10">
+                <select id="proktorFilterKelasNilai" class="form-select w-auto">
+                    <option value="">Semua Kelas</option>
+                </select>
+                <button class="btn btn-success" id="btnGenerateNilaiMassal">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Nilai Massal (Selesai)
+                </button>
+                <span id="proktorGenerateStatus" class="upload-status"></span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Konfirmasi / Info -->
+    <div id="globalModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 id="modalTitle">Informasi</h3>
+            <p id="modalMessage"></p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="modalCancelBtn">Batal</button>
+                <button class="btn btn-primary" id="modalOkBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="proktor.js"></script>
+</body>
+</html>

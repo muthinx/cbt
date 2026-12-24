@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - CBT Kemenag</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+    <header class="top-header">
+        <div class="header-left">
+            <div class="logo-kemenag">
+                <i class="fa-solid fa-star-and-crescent"></i>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">CBT</span>
+                <span class="brand-subtitle">Kementerian Agama<br>Republik Indonesia</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <span class="header-user" id="adminHeaderName">Admin</span>
+            <button class="btn-keluar" id="btnLogout">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+    </header>
+
+    <div class="sub-header">
+        <div class="sub-header-left">
+            <span class="ujian-title">Panel Administrator</span>
+        </div>
+        <div class="sub-header-right">
+            <span class="role-badge">ADMIN</span>
+        </div>
+    </div>
+
+    <main class="panel-container">
+
+        <!-- Navigasi Tab Admin -->
+        <div class="panel-tabs">
+            <button class="panel-tab active" data-admin-tab="ujian">
+                <i class="fa-solid fa-file-circle-plus"></i> Bank Ujian & Token
+            </button>
+            <button class="panel-tab" data-admin-tab="santri">
+                <i class="fa-solid fa-users"></i> Data Santri (CSV)
+            </button>
+            <button class="panel-tab" data-admin-tab="rekap">
+                <i class="fa-solid fa-chart-column"></i> Rekap Nilai
+            </button>
+        </div>
+
+        <!-- ================= TAB 1: UJIAN & TOKEN ================= -->
+        <section id="tabAdminUjian" class="panel-section">
+            <div class="panel-grid-2">
+                <!-- Upload JSON -->
+                <div class="card panel-card">
+                    <h2><i class="fa-solid fa-upload"></i> Upload Soal (JSON)</h2>
+                    <p class="card-desc">Unggah file JSON ujian. ID Ujian yang sudah ada akan ditolak.</p>
+                    <div class="upload-area">
+                        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden">
+                        <button class="btn btn-primary" id="btnUploadJson">
+                            <i class="fa-solid fa-file-code"></i> Pilih & Upload JSON
+                        </button>
+                        <span id="jsonUploadStatus" class="upload-status"></span>
+                    </div>
+                </div>
+
+                <!-- Info Format JSON -->
+                <div class="card panel-card">
+                    <h2><i class="fa-solid fa-circle-info"></i> Ketentuan JSON</h2>
+                    <ul class="info-list">
+                        <li>Wajib memiliki <code>idUjian</code>, <code>namaMapel</code>, <code>kelas</code>, <code>durasiMenit</code>, dan array <code>soal</code>.</li>
+                        <li>Opsi jawaban selalu 4 buah dengan format <code>{"teks": "...", "benar": true/false}</code>.</li>
+                        <li>Tanggal & jam ujian diambil dari file JSON.</li>
+                        <li>Gunakan tombol <b>Download JSON</b> pada daftar ujian untuk mengunduh kembali file yang siap diedit.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Daftar Ujian -->
+            <div class="card panel-card mt-20">
+                <div class="card-header-row">
+                    <h2><i class="fa-solid fa-list"></i> Daftar Ujian Tersimpan</h2>
+                    <button class="btn btn-sm btn-outline" id="btnRefreshExams">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table" id="adminExamTable">
+                        <thead>
+                            <tr>
+                                <th>ID Ujian</th>
+                                <th>Mapel</th>
+                                <th>Kelas</th>
+                                <th>Jadwal</th>
+                                <th>Durasi</th>
+                                <th>Jumlah Soal</th>
+                                <th>Status Ujian</th>
+                                <th>Token Aktif (Admin)</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminExamTableBody">
+                            <tr><td colspan="9" class="text-center">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: DATA SANTRI ================= -->
+        <section id="tabAdminSantri" class="panel-section hidden">
+            <div class="card panel-card">
+                <h2><i class="fa-solid fa-file-csv"></i> Upload Akun Santri (CSV)</h2>
+                <p class="card-desc">Format CSV: <code>nama,nisn,nism,kelas</code> (baris pertama header). Password santri = NISM (min. 6 karakter, otomatis padding jika kurang).</p>
+                <div class="upload-area">
+                    <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden">
+                    <button class="btn btn-primary" id="btnUploadCsv">
+                        <i class="fa-solid fa-file-csv"></i> Pilih & Upload CSV Santri
+                    </button>
+                    <span id="csvUploadStatus" class="upload-status"></span>
+                </div>
+            </div>
+
+            <div class="card panel-card mt-20">
+                <div class="card-header-row">
+                    <h2><i class="fa-solid fa-user-graduate"></i> Daftar Santri Terdaftar</h2>
+                    <button class="btn btn-sm btn-outline" id="btnRefreshSantri">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="adminSantriTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>NISN (Username)</th>
+                                <th>Kelas</th>
+                                <th>Status Akun</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminSantriTableBody">
+                            <tr><td colspan="5" class="text-center">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: REKAP NILAI ================= -->
+        <section id="tabAdminRekap" class="panel-section hidden">
+            <div class="card panel-card">
+                <div class="card-header-row">
+                    <h2><i class="fa-solid fa-filter"></i> Rekap & Export Nilai</h2>
+                    <button class="btn btn-success btn-sm" id="btnExportRekapCsv">
+                        <i class="fa-solid fa-download"></i> Export CSV
+                    </button>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-field">
+                        <label for="filterRekapUjian">
+                            <i class="fa-solid fa-file-lines"></i> Ujian / Mapel
+                        </label>
+                        <div class="select-wrap">
+                            <select id="filterRekapUjian">
+                                <option value="">Semua Ujian</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="filterRekapKelas">
+                            <i class="fa-solid fa-users-rectangle"></i> Kelas
+                        </label>
+                        <div class="select-wrap">
+                            <select id="filterRekapKelas">
+                                <option value="">Semua Kelas</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-reset-filter" id="btnResetFilter" title="Reset filter">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table" id="adminRekapTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Santri</th>
+                                <th>NISN</th>
+                                <th>Kelas</th>
+                                <th>Ujian</th>
+                                <th>Status</th>
+                                <th>Skor</th>
+                                <th>Benar / Salah / Kosong</th>
+                                <th>Pelanggaran</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminRekapTableBody">
+                            <tr><td colspan="9" class="text-center">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Alert / Info Umum -->
+    <div id="globalModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 id="modalTitle">Informasi</h3>
+            <p id="modalMessage"></p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="modalOkBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>
