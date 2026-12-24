@@ -1255,3 +1255,117 @@ body.font-large .option-text { font-size: 23px; }
         justify-content: center;
     }
 }
+
+/* ==== FIX OVERFLOW KARTU SOAL DI MODE PONSEL ==== */
+
+/* 1. Rantai grid & flex wajib boleh menyusut */
+.main-container > .left-column,
+.main-container > .right-column {
+    min-width: 0;
+}
+
+.left-column > .card,
+.right-column > .card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* 2. Teks panjang (Arabic / angka / URL) wajib bisa pecah.
+      'anywhere' mengubah min-content size → elemen ikut menyusut. */
+.question-body,
+.option-text {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+}
+
+/* 3. Flex item di dalam opsi bisa menyusut, badge tetap utuh */
+.option-item {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.option-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* 4. Tombol navigasi bisa turun baris bila layar sempit */
+.nav-card {
+    flex-wrap: wrap;
+}
+
+/* 5. Penyesuaian visual ponsel */
+@media (max-width: 600px) {
+    .main-container {
+        padding: 0 12px 30px;
+        gap: 12px;
+    }
+
+    .question-card {
+        padding: 16px 18px;
+        min-height: auto;
+    }
+
+    .answer-card {
+        padding: 14px 18px 18px;
+    }
+
+    .question-body {
+        font-size: 18px;
+        line-height: 1.7;
+    }
+
+    .option-text {
+        font-size: 17px;
+    }
+
+    .option-item {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .nav-card {
+        padding: 12px 14px;
+        gap: 8px;
+    }
+
+    .nav-card .btn {
+        padding: 9px 14px;
+        font-size: 12px;
+    }
+
+    .btn-doubt {
+        padding: 9px 16px;
+    }
+
+    .finish-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .finish-note {
+        text-align: center;
+    }
+
+    .btn-finish {
+        width: 100%;
+    }
+}
+
+/* 6. Ponsel sangat kecil (≤ 420px) */
+@media (max-width: 420px) {
+    .question-body { font-size: 16px; }
+    .option-text  { font-size: 15px; }
+}
+
+/* 7. Pastikan kelas ukuran font tidak menimpa skala ponsel */
+@media (max-width: 600px) {
+    body.font-large  .question-body { font-size: 21px; }
+    body.font-large  .option-text   { font-size: 19px; }
+    body.font-medium .question-body { font-size: 18px; }
+    body.font-medium .option-text   { font-size: 17px; }
+    body.font-small  .question-body { font-size: 15px; }
+    body.font-small  .option-text   { font-size: 14px; }
+}
