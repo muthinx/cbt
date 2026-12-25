@@ -1369,3 +1369,77 @@ body.font-large .option-text { font-size: 23px; }
     body.font-small  .question-body { font-size: 15px; }
     body.font-small  .option-text   { font-size: 14px; }
 }
+
+/* Tombol ikon aksi + tooltip saat disorot */
+.exam-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon-btn {
+    position: relative;
+    padding: 6px 10px;
+    min-width: 32px;
+    height: 32px;
+}
+
+.icon-btn[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.icon-btn[data-tooltip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Form di dalam modal tambah/edit */
+.modal-box .form-group {
+    margin-bottom: 12px;
+}
+
+.modal-box .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 5px;
+}
+
+.modal-box .form-group input,
+.modal-box .form-group select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+.modal-box .form-group input:focus,
+.modal-box .form-group select:focus {
+    border-color: #1c7ed6;
+}
+
+.modal-box .form-group input:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
