@@ -156,7 +156,7 @@ function renderSantriExamGrid() {
             <div class="exam-card" data-exam-id="${exam.idUjian}">
                 <span class="badge-status ${badgeClass}">${badgeText}</span>
                 <div class="exam-card-body">
-                    <h3>${exam.idUjian} - ${exam.namaMapel}</h3>
+                    <h3>${exam.namaMapel} - Kelas ${exam.kelas}</h3>
                     <span class="exam-year">${exam.tahun || ""}</span>
                 </div>
                 <div class="exam-card-meta">
