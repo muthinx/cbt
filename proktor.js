@@ -90,7 +90,7 @@ async function loadExamOptions() {
         allExams.sort((a, b) => a.idUjian.localeCompare(b.idUjian));
 
         proktorSelectExam.innerHTML = `<option value="">-- Pilih Ujian --</option>` +
-            allExams.map(e => `<option value="${e.idUjian}">${e.namaMapel} - Kelas ${e.kelas} (${e.idUjian})</option>`).join("");
+            allExams.map(e => `<option value="${e.idUjian}">${e.namaMapel} - Kelas ${e.kelas}</option>`).join("");
     } catch (err) {
         console.error(err);
         showModal("Gagal Memuat Ujian", err.message);
