@@ -45,7 +45,10 @@
                 <i class="fa-solid fa-file-circle-plus"></i> Bank Ujian & Token
             </button>
             <button class="panel-tab" data-admin-tab="santri">
-                <i class="fa-solid fa-users"></i> Data Santri (CSV)
+                <i class="fa-solid fa-users"></i> Data Santri
+            </button>
+            <button class="panel-tab" data-admin-tab="proktor">
+                <i class="fa-solid fa-user-shield"></i> Data Proktor
             </button>
             <button class="panel-tab" data-admin-tab="rekap">
                 <i class="fa-solid fa-chart-column"></i> Rekap Nilai
@@ -115,12 +118,15 @@
         <!-- ================= TAB 2: DATA SANTRI ================= -->
         <section id="tabAdminSantri" class="panel-section hidden">
             <div class="card panel-card">
-                <h2><i class="fa-solid fa-file-csv"></i> Upload Akun Santri (CSV)</h2>
-                <p class="card-desc">Format CSV: <code>nama,nisn,nism,kelas</code> (baris pertama header). Password santri = NISM (min. 6 karakter, otomatis padding jika kurang).</p>
+                <h2><i class="fa-solid fa-file-csv"></i> Data Akun Santri</h2>
+                <p class="card-desc">Tambah santri secara manual atau upload CSV massal. Format CSV: <code>nama,nisn,nism,kelas</code> (baris pertama header). Password santri = NISM (min. 6 karakter, otomatis padding jika kurang).</p>
                 <div class="upload-area">
                     <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden">
                     <button class="btn btn-primary" id="btnUploadCsv">
-                        <i class="fa-solid fa-file-csv"></i> Pilih & Upload CSV Santri
+                        <i class="fa-solid fa-file-csv"></i> Upload CSV Santri
+                    </button>
+                    <button class="btn btn-success" id="btnAddSantri">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Santri
                     </button>
                     <span id="csvUploadStatus" class="upload-status"></span>
                 </div>
@@ -142,9 +148,49 @@
                                 <th>NISN (Username)</th>
                                 <th>Kelas</th>
                                 <th>Status Akun</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="adminSantriTableBody">
+                            <tr><td colspan="6" class="text-center">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: DATA PROKTOR ================= -->
+        <section id="tabAdminProktor" class="panel-section hidden">
+            <div class="card panel-card">
+                <h2><i class="fa-solid fa-user-shield"></i> Data Akun Proktor</h2>
+                <p class="card-desc">Tambahkan akun proktor dengan email dan password. Akun proktor hanya dapat memantau ujian, mereset santri, dan menghitung nilai.</p>
+                <div class="upload-area">
+                    <button class="btn btn-success" id="btnAddProktor">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Proktor
+                    </button>
+                    <span id="proktorActionStatus" class="upload-status"></span>
+                </div>
+            </div>
+
+            <div class="card panel-card mt-20">
+                <div class="card-header-row">
+                    <h2><i class="fa-solid fa-chalkboard-user"></i> Daftar Proktor Terdaftar</h2>
+                    <button class="btn btn-sm btn-outline" id="btnRefreshProktor">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="adminProktorTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Status Akun</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProktorTableBody">
                             <tr><td colspan="5" class="text-center">Memuat data...</td></tr>
                         </tbody>
                     </table>
@@ -152,7 +198,7 @@
             </div>
         </section>
 
-        <!-- ================= TAB 3: REKAP NILAI ================= -->
+        <!-- ================= TAB 4: REKAP NILAI ================= -->
         <section id="tabAdminRekap" class="panel-section hidden">
             <div class="card panel-card">
                 <div class="card-header-row">
@@ -225,6 +271,76 @@
             <div class="modal-actions">
                 <button class="btn btn-primary" id="modalOkBtn">OK</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Form Tambah / Edit Santri -->
+    <div id="santriFormModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 id="santriModalTitle">Tambah Santri</h3>
+            <form id="santriForm">
+                <input type="hidden" id="santriEditUid">
+                <div class="form-group">
+                    <label for="santriNama">Nama Lengkap</label>
+                    <input type="text" id="santriNama" required placeholder="Nama santri">
+                </div>
+                <div class="form-group">
+                    <label for="santriNisn">NISN (Username)</label>
+                    <input type="text" id="santriNisn" required placeholder="Contoh: 0044051188">
+                </div>
+                <div class="form-group" id="santriNismGroup">
+                    <label for="santriNism">NISM (Password)</label>
+                    <input type="text" id="santriNism" placeholder="Minimal 6 karakter (otomatis padding 0)">
+                </div>
+                <div class="form-group">
+                    <label for="santriKelas">Kelas</label>
+                    <input type="text" id="santriKelas" required placeholder="Contoh: 7">
+                </div>
+                <div class="form-group">
+                    <label for="santriAktif">Status Akun</label>
+                    <select id="santriAktif" class="form-select">
+                        <option value="true">Aktif</option>
+                        <option value="false">Nonaktif</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btnCancelSantriForm">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveSantriForm">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Form Tambah / Edit Proktor -->
+    <div id="proktorFormModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 id="proktorModalTitle">Tambah Proktor</h3>
+            <form id="proktorForm">
+                <input type="hidden" id="proktorEditUid">
+                <div class="form-group">
+                    <label for="proktorNama">Nama Lengkap</label>
+                    <input type="text" id="proktorNama" required placeholder="Nama proktor">
+                </div>
+                <div class="form-group">
+                    <label for="proktorEmail">Email</label>
+                    <input type="email" id="proktorEmail" required placeholder="nama@email.com">
+                </div>
+                <div class="form-group" id="proktorPasswordGroup">
+                    <label for="proktorPassword">Password</label>
+                    <input type="password" id="proktorPassword" placeholder="Minimal 6 karakter">
+                </div>
+                <div class="form-group">
+                    <label for="proktorAktif">Status Akun</label>
+                    <select id="proktorAktif" class="form-select">
+                        <option value="true">Aktif</option>
+                        <option value="false">Nonaktif</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btnCancelProktorForm">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveProktorForm">Simpan</button>
+                </div>
+            </form>
         </div>
     </div>
 
