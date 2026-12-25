@@ -14,7 +14,6 @@ import {
     updateDoc,
     query,
     where,
-    orderBy,
     onSnapshot,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -35,6 +34,7 @@ let currentAdmin = null;
 let examsCache = [];
 let sessionsCache = {};
 let santriCache = [];
+let proktorCache = [];
 let nilaiCache = [];
 let unsubExams = null;
 let unsubSessions = null;
@@ -43,6 +43,7 @@ const adminHeaderName = document.getElementById("adminHeaderName");
 const panelTabs = document.querySelectorAll(".panel-tab");
 const tabAdminUjian = document.getElementById("tabAdminUjian");
 const tabAdminSantri = document.getElementById("tabAdminSantri");
+const tabAdminProktor = document.getElementById("tabAdminProktor");
 const tabAdminRekap = document.getElementById("tabAdminRekap");
 
 const jsonFileInput = document.getElementById("jsonFileInput");
@@ -53,12 +54,19 @@ const adminExamTableBody = document.getElementById("adminExamTableBody");
 
 const csvFileInput = document.getElementById("csvFileInput");
 const btnUploadCsv = document.getElementById("btnUploadCsv");
+const btnAddSantri = document.getElementById("btnAddSantri");
 const csvUploadStatus = document.getElementById("csvUploadStatus");
 const btnRefreshSantri = document.getElementById("btnRefreshSantri");
 const adminSantriTableBody = document.getElementById("adminSantriTableBody");
 
+const btnAddProktor = document.getElementById("btnAddProktor");
+const btnRefreshProktor = document.getElementById("btnRefreshProktor");
+const adminProktorTableBody = document.getElementById("adminProktorTableBody");
+const proktorActionStatus = document.getElementById("proktorActionStatus");
+
 const filterRekapUjian = document.getElementById("filterRekapUjian");
 const filterRekapKelas = document.getElementById("filterRekapKelas");
+const btnResetFilter = document.getElementById("btnResetFilter");
 const adminRekapTableBody = document.getElementById("adminRekapTableBody");
 const btnExportRekapCsv = document.getElementById("btnExportRekapCsv");
 
@@ -67,6 +75,33 @@ const globalModal = document.getElementById("globalModal");
 const modalTitle = document.getElementById("modalTitle");
 const modalMessage = document.getElementById("modalMessage");
 const modalOkBtn = document.getElementById("modalOkBtn");
+
+// Modal Santri
+const santriFormModal = document.getElementById("santriFormModal");
+const santriModalTitle = document.getElementById("santriModalTitle");
+const santriForm = document.getElementById("santriForm");
+const santriEditUid = document.getElementById("santriEditUid");
+const santriNama = document.getElementById("santriNama");
+const santriNisn = document.getElementById("santriNisn");
+const santriNism = document.getElementById("santriNism");
+const santriNismGroup = document.getElementById("santriNismGroup");
+const santriKelas = document.getElementById("santriKelas");
+const santriAktif = document.getElementById("santriAktif");
+const btnCancelSantriForm = document.getElementById("btnCancelSantriForm");
+const btnSaveSantriForm = document.getElementById("btnSaveSantriForm");
+
+// Modal Proktor
+const proktorFormModal = document.getElementById("proktorFormModal");
+const proktorModalTitle = document.getElementById("proktorModalTitle");
+const proktorForm = document.getElementById("proktorForm");
+const proktorEditUid = document.getElementById("proktorEditUid");
+const proktorNama = document.getElementById("proktorNama");
+const proktorEmail = document.getElementById("proktorEmail");
+const proktorPassword = document.getElementById("proktorPassword");
+const proktorPasswordGroup = document.getElementById("proktorPasswordGroup");
+const proktorAktif = document.getElementById("proktorAktif");
+const btnCancelProktorForm = document.getElementById("btnCancelProktorForm");
+const btnSaveProktorForm = document.getElementById("btnSaveProktorForm");
 
 function showModal(title, message) {
     modalTitle.textContent = title;
@@ -89,10 +124,9 @@ requireRole("admin").then(({ profile }) => {
     initTabs();
     listenExamsAndSessions();
     loadSantriList();
+    loadProktorList();
     listenRekapData();
-}).catch(() => {
-    // Sudah di-redirect oleh auth.js
-});
+}).catch(() => {});
 
 // =========================================================
 // TAB SWITCHING
@@ -106,6 +140,7 @@ function initTabs() {
             const target = tab.getAttribute("data-admin-tab");
             tabAdminUjian.classList.toggle("hidden", target !== "ujian");
             tabAdminSantri.classList.toggle("hidden", target !== "santri");
+            tabAdminProktor.classList.toggle("hidden", target !== "proktor");
             tabAdminRekap.classList.toggle("hidden", target !== "rekap");
         });
     });
@@ -118,7 +153,6 @@ function listenExamsAndSessions() {
     if (unsubExams) unsubExams();
     if (unsubSessions) unsubSessions();
 
-    // Dengarkan koleksi ujian
     unsubExams = onSnapshot(collection(db, "ujian"), (snap) => {
         examsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         examsCache.sort((a, b) => a.idUjian.localeCompare(b.idUjian));
@@ -126,7 +160,6 @@ function listenExamsAndSessions() {
         populateRekapFilters();
     });
 
-    // Dengarkan koleksi sesi_ujian (token realtime)
     unsubSessions = onSnapshot(collection(db, "sesi_ujian"), (snap) => {
         sessionsCache = {};
         snap.docs.forEach(d => {
@@ -136,7 +169,6 @@ function listenExamsAndSessions() {
     });
 }
 
-// Update countdown token tiap detik
 setInterval(() => {
     renderExamTable();
 }, 1000);
@@ -145,7 +177,6 @@ btnRefreshExams?.addEventListener("click", () => {
     renderExamTable();
 });
 
-// Upload JSON
 btnUploadJson?.addEventListener("click", () => {
     jsonFileInput.click();
 });
@@ -178,8 +209,6 @@ jsonFileInput?.addEventListener("change", async (e) => {
         }
 
         const idUjian = String(parsed.idUjian).trim();
-
-        // Cek apakah ID sudah terpakai
         const existingRef = doc(db, "ujian", idUjian);
         const existingSnap = await getDoc(existingRef);
         if (existingSnap.exists()) {
@@ -187,14 +216,13 @@ jsonFileInput?.addEventListener("change", async (e) => {
             jsonUploadStatus.style.color = "#dc2626";
             showModal(
                 "ID Ujian Sudah Terpakai",
-                `ID Ujian "${idUjian}" sudah ada di database. Silakan edit JSON Anda (gunakan ID lain) atau hapus ujian lama terlebih dahulu.`
+                `ID Ujian "${idUjian}" sudah ada di database. Silakan edit JSON Anda atau hapus ujian lama terlebih dahulu.`
             );
             return;
         }
 
         const { examDoc, answerKeyDoc } = splitExamForFirestore(parsed);
 
-        // Simpan 3 dokumen: ujian, kunci_jawaban, sesi_ujian
         await setDoc(doc(db, "ujian", idUjian), {
             ...examDoc,
             isOpen: false,
@@ -270,32 +298,28 @@ function renderExamTable() {
                         <button class="btn btn-sm icon-btn ${isOpen ? "btn-danger" : "btn-success"}"
                                 data-action="toggle-open"
                                 data-id="${exam.idUjian}"
-                                data-tooltip="${isOpen ? "Tutup Ujian" : "Buka Ujian"}"
-                                title="${isOpen ? "Tutup Ujian" : "Buka Ujian"}">
+                                data-tooltip="${isOpen ? "Tutup Ujian" : "Buka Ujian"}">
                             <i class="fa-solid ${isOpen ? "fa-lock" : "fa-lock-open"}"></i>
                         </button>
 
                         <button class="btn btn-sm icon-btn btn-primary"
                                 data-action="gen-token"
                                 data-id="${exam.idUjian}"
-                                data-tooltip="Generate Token"
-                                title="Generate Token">
+                                data-tooltip="Generate Token">
                             <i class="fa-solid fa-key"></i>
                         </button>
 
                         <button class="btn btn-sm icon-btn btn-outline"
                                 data-action="download-json"
                                 data-id="${exam.idUjian}"
-                                data-tooltip="Download JSON"
-                                title="Download JSON">
+                                data-tooltip="Download JSON">
                             <i class="fa-solid fa-download"></i>
                         </button>
 
                         <button class="btn btn-sm icon-btn btn-danger"
                                 data-action="delete-exam"
                                 data-id="${exam.idUjian}"
-                                data-tooltip="Hapus Ujian"
-                                title="Hapus Ujian">
+                                data-tooltip="Hapus Ujian">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
@@ -305,7 +329,6 @@ function renderExamTable() {
     }).join("");
 }
 
-// Delegasi klik tombol aksi di tabel ujian
 adminExamTableBody?.addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
@@ -326,7 +349,7 @@ adminExamTableBody?.addEventListener("click", async (e) => {
 
     if (action === "gen-token") {
         const token = generateSixDigitToken();
-        const expiredAt = Date.now() + 10 * 60 * 1000; // 10 menit
+        const expiredAt = Date.now() + 10 * 60 * 1000;
         try {
             await setDoc(doc(db, "sesi_ujian", idUjian), {
                 idUjian,
@@ -371,10 +394,93 @@ adminExamTableBody?.addEventListener("click", async (e) => {
 });
 
 // =========================================================
-// TAB 2: DATA SANTRI (CSV)
+// TAB 2: DATA SANTRI (CSV + MANUAL + EDIT)
 // =========================================================
 btnUploadCsv?.addEventListener("click", () => {
     csvFileInput.click();
+});
+
+btnAddSantri?.addEventListener("click", () => {
+    santriModalTitle.textContent = "Tambah Santri";
+    santriEditUid.value = "";
+    santriForm.reset();
+    santriNisn.disabled = false;
+    santriNismGroup.classList.remove("hidden");
+    santriNism.required = true;
+    santriAktif.value = "true";
+    santriFormModal.classList.remove("hidden");
+});
+
+btnCancelSantriForm?.addEventListener("click", () => {
+    santriFormModal.classList.add("hidden");
+});
+
+santriForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const editUid = santriEditUid.value.trim();
+    const nama = santriNama.value.trim();
+    const nisn = santriNisn.value.trim();
+    const nism = santriNism.value.trim();
+    const kelas = santriKelas.value.trim();
+    const aktif = santriAktif.value === "true";
+
+    if (!nama || !nisn || !kelas) {
+        showModal("Data Belum Lengkap", "Nama, NISN, dan Kelas wajib diisi.");
+        return;
+    }
+
+    btnSaveSantriForm.disabled = true;
+    btnSaveSantriForm.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
+
+    try {
+        if (!editUid) {
+            // Tambah Santri Baru
+            if (!nism) {
+                showModal("Data Belum Lengkap", "NISM (password) wajib diisi untuk santri baru.");
+                return;
+            }
+            const email = nisnToEmail(nisn);
+            const password = formatNismPassword(nism);
+
+            const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+            const uid = cred.user.uid;
+
+            await setDoc(doc(db, "users", uid), {
+                uid,
+                nama,
+                nisn: String(nisn),
+                kelas: String(kelas),
+                role: "santri",
+                aktif,
+                createdAt: serverTimestamp()
+            });
+
+            await secondarySignOut(secondaryAuth);
+            showModal("Berhasil", `Akun santri "${nama}" berhasil dibuat.`);
+            loadSantriList();
+        } else {
+            // Edit Santri (hanya field profil & status)
+            await updateDoc(doc(db, "users", editUid), {
+                nama,
+                kelas: String(kelas),
+                aktif
+            });
+            showModal("Berhasil", `Data santri "${nama}" berhasil diperbarui.`);
+            loadSantriList();
+        }
+        santriFormModal.classList.add("hidden");
+    } catch (err) {
+        try { await secondarySignOut(secondaryAuth); } catch (_) {}
+        console.error(err);
+        let msg = err.message;
+        if (err.code === "auth/email-already-in-use") {
+            msg = `NISN ${nisn} sudah terdaftar.`;
+        }
+        showModal("Gagal Menyimpan", msg);
+    } finally {
+        btnSaveSantriForm.disabled = false;
+        btnSaveSantriForm.innerHTML = `Simpan`;
+    }
 });
 
 csvFileInput?.addEventListener("change", async (e) => {
@@ -410,11 +516,9 @@ csvFileInput?.addEventListener("change", async (e) => {
             const password = formatNismPassword(row.nism);
 
             try {
-                // Buat akun di secondaryAuth agar sesi Admin tetap aktif
                 const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
                 const uid = cred.user.uid;
 
-                // Simpan profil di Firestore users/{uid}
                 await setDoc(doc(db, "users", uid), {
                     uid,
                     nama: row.nama,
@@ -425,7 +529,6 @@ csvFileInput?.addEventListener("change", async (e) => {
                     createdAt: serverTimestamp()
                 });
 
-                // Sign out dari secondaryAuth supaya bersih untuk baris berikutnya
                 await secondarySignOut(secondaryAuth);
                 sukses++;
             } catch (err) {
@@ -464,7 +567,7 @@ btnRefreshSantri?.addEventListener("click", () => {
 
 async function loadSantriList() {
     if (!adminSantriTableBody) return;
-    adminSantriTableBody.innerHTML = `<tr><td colspan="5" class="text-center">Memuat data...</td></tr>`;
+    adminSantriTableBody.innerHTML = `<tr><td colspan="6" class="text-center">Memuat data...</td></tr>`;
 
     try {
         const q = query(collection(db, "users"), where("role", "==", "santri"));
@@ -473,7 +576,7 @@ async function loadSantriList() {
         santriCache.sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || String(a.nama).localeCompare(String(b.nama)));
 
         if (santriCache.length === 0) {
-            adminSantriTableBody.innerHTML = `<tr><td colspan="5" class="text-center">Belum ada santri terdaftar.</td></tr>`;
+            adminSantriTableBody.innerHTML = `<tr><td colspan="6" class="text-center">Belum ada santri terdaftar.</td></tr>`;
             return;
         }
 
@@ -488,16 +591,234 @@ async function loadSantriList() {
                         ${s.aktif !== false ? "AKTIF" : "NONAKTIF"}
                     </span>
                 </td>
+                <td>
+                    <div class="exam-actions">
+                        <button class="btn btn-sm icon-btn btn-primary"
+                                data-action="edit-santri"
+                                data-uid="${s.uid}"
+                                data-tooltip="Edit Santri">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="btn btn-sm icon-btn ${s.aktif !== false ? "btn-danger" : "btn-success"}"
+                                data-action="toggle-santri"
+                                data-uid="${s.uid}"
+                                data-tooltip="${s.aktif !== false ? "Nonaktifkan" : "Aktifkan"}">
+                            <i class="fa-solid ${s.aktif !== false ? "fa-user-slash" : "fa-user-check"}"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join("");
+        populateRekapFilters();
+    } catch (err) {
+        console.error(err);
+        adminSantriTableBody.innerHTML = `<tr><td colspan="6" class="text-center">Gagal memuat data santri.</td></tr>`;
+    }
+}
+
+adminSantriTableBody?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+
+    const action = btn.getAttribute("data-action");
+    const uid = btn.getAttribute("data-uid");
+    const s = santriCache.find(x => x.uid === uid);
+    if (!s) return;
+
+    if (action === "edit-santri") {
+        santriModalTitle.textContent = "Edit Santri";
+        santriEditUid.value = s.uid;
+        santriNama.value = s.nama || "";
+        santriNisn.value = s.nisn || "";
+        santriNisn.disabled = true; // NISN terkait email login, tidak diubah di sini
+        santriNismGroup.classList.add("hidden");
+        santriNism.required = false;
+        santriKelas.value = s.kelas || "";
+        santriAktif.value = s.aktif !== false ? "true" : "false";
+        santriFormModal.classList.remove("hidden");
+    }
+
+    if (action === "toggle-santri") {
+        const newAktif = !(s.aktif !== false);
+        try {
+            await updateDoc(doc(db, "users", uid), { aktif: newAktif });
+            loadSantriList();
+        } catch (err) {
+            showModal("Gagal", err.message);
+        }
+    }
+});
+
+// =========================================================
+// TAB 3: DATA PROKTOR (MANUAL + EDIT)
+// =========================================================
+btnRefreshProktor?.addEventListener("click", () => {
+    loadProktorList();
+});
+
+btnAddProktor?.addEventListener("click", () => {
+    proktorModalTitle.textContent = "Tambah Proktor";
+    proktorEditUid.value = "";
+    proktorForm.reset();
+    proktorEmail.disabled = false;
+    proktorPasswordGroup.classList.remove("hidden");
+    proktorPassword.required = true;
+    proktorAktif.value = "true";
+    proktorFormModal.classList.remove("hidden");
+});
+
+btnCancelProktorForm?.addEventListener("click", () => {
+    proktorFormModal.classList.add("hidden");
+});
+
+proktorForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const editUid = proktorEditUid.value.trim();
+    const nama = proktorNama.value.trim();
+    const email = proktorEmail.value.trim();
+    const password = proktorPassword.value.trim();
+    const aktif = proktorAktif.value === "true";
+
+    if (!nama) {
+        showModal("Data Belum Lengkap", "Nama wajib diisi.");
+        return;
+    }
+
+    btnSaveProktorForm.disabled = true;
+    btnSaveProktorForm.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
+
+    try {
+        if (!editUid) {
+            if (!email || !password) {
+                showModal("Data Belum Lengkap", "Email dan Password wajib diisi.");
+                return;
+            }
+            if (password.length < 6) {
+                showModal("Password Terlalu Pendek", "Password Firebase minimal 6 karakter.");
+                return;
+            }
+
+            const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+            const uid = cred.user.uid;
+
+            await setDoc(doc(db, "users", uid), {
+                uid,
+                nama,
+                email,
+                role: "proktor",
+                aktif,
+                createdAt: serverTimestamp()
+            });
+
+            await secondarySignOut(secondaryAuth);
+            showModal("Berhasil", `Akun proktor "${nama}" berhasil dibuat.`);
+            loadProktorList();
+        } else {
+            await updateDoc(doc(db, "users", editUid), {
+                nama,
+                aktif
+            });
+            showModal("Berhasil", `Data proktor "${nama}" berhasil diperbarui.`);
+            loadProktorList();
+        }
+        proktorFormModal.classList.add("hidden");
+    } catch (err) {
+        try { await secondarySignOut(secondaryAuth); } catch (_) {}
+        console.error(err);
+        let msg = err.message;
+        if (err.code === "auth/email-already-in-use") {
+            msg = "Email sudah terdaftar.";
+        }
+        showModal("Gagal Menyimpan", msg);
+    } finally {
+        btnSaveProktorForm.disabled = false;
+        btnSaveProktorForm.innerHTML = `Simpan`;
+    }
+});
+
+async function loadProktorList() {
+    if (!adminProktorTableBody) return;
+    adminProktorTableBody.innerHTML = `<tr><td colspan="5" class="text-center">Memuat data...</td></tr>`;
+
+    try {
+        const q = query(collection(db, "users"), where("role", "==", "proktor"));
+        const snap = await getDocs(q);
+        proktorCache = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+        proktorCache.sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
+
+        if (proktorCache.length === 0) {
+            adminProktorTableBody.innerHTML = `<tr><td colspan="5" class="text-center">Belum ada proktor terdaftar.</td></tr>`;
+            return;
+        }
+
+        adminProktorTableBody.innerHTML = proktorCache.map((p, idx) => `
+            <tr>
+                <td>${idx + 1}</td>
+                <td>${p.nama || "-"}</td>
+                <td>${p.email || "-"}</td>
+                <td>
+                    <span class="status-pill ${p.aktif !== false ? "status-open" : "status-closed"}">
+                        ${p.aktif !== false ? "AKTIF" : "NONAKTIF"}
+                    </span>
+                </td>
+                <td>
+                    <div class="exam-actions">
+                        <button class="btn btn-sm icon-btn btn-primary"
+                                data-action="edit-proktor"
+                                data-uid="${p.uid}"
+                                data-tooltip="Edit Proktor">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="btn btn-sm icon-btn ${p.aktif !== false ? "btn-danger" : "btn-success"}"
+                                data-action="toggle-proktor"
+                                data-uid="${p.uid}"
+                                data-tooltip="${p.aktif !== false ? "Nonaktifkan" : "Aktifkan"}">
+                            <i class="fa-solid ${p.aktif !== false ? "fa-user-slash" : "fa-user-check"}"></i>
+                        </button>
+                    </div>
+                </td>
             </tr>
         `).join("");
     } catch (err) {
         console.error(err);
-        adminSantriTableBody.innerHTML = `<tr><td colspan="5" class="text-center">Gagal memuat data santri.</td></tr>`;
+        adminProktorTableBody.innerHTML = `<tr><td colspan="5" class="text-center">Gagal memuat data proktor.</td></tr>`;
     }
 }
 
+adminProktorTableBody?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+
+    const action = btn.getAttribute("data-action");
+    const uid = btn.getAttribute("data-uid");
+    const p = proktorCache.find(x => x.uid === uid);
+    if (!p) return;
+
+    if (action === "edit-proktor") {
+        proktorModalTitle.textContent = "Edit Proktor";
+        proktorEditUid.value = p.uid;
+        proktorNama.value = p.nama || "";
+        proktorEmail.value = p.email || "";
+        proktorEmail.disabled = true; // Email terkait Auth, tidak diubah di sini
+        proktorPasswordGroup.classList.add("hidden");
+        proktorPassword.required = false;
+        proktorAktif.value = p.aktif !== false ? "true" : "false";
+        proktorFormModal.classList.remove("hidden");
+    }
+
+    if (action === "toggle-proktor") {
+        const newAktif = !(p.aktif !== false);
+        try {
+            await updateDoc(doc(db, "users", uid), { aktif: newAktif });
+            loadProktorList();
+        } catch (err) {
+            showModal("Gagal", err.message);
+        }
+    }
+});
+
 // =========================================================
-// TAB 3: REKAP NILAI & EXPORT CSV
+// TAB 4: REKAP NILAI & EXPORT CSV
 // =========================================================
 function populateRekapFilters() {
     if (!filterRekapUjian) return;
@@ -511,7 +832,6 @@ function populateRekapFilters() {
         filterRekapUjian.value = currentVal;
     }
 
-    // Populate kelas filter
     if (filterRekapKelas) {
         const curKelas = filterRekapKelas.value;
         const kelasSet = new Set();
@@ -537,6 +857,12 @@ function listenRekapData() {
 
 filterRekapUjian?.addEventListener("change", renderRekapTable);
 filterRekapKelas?.addEventListener("change", renderRekapTable);
+
+btnResetFilter?.addEventListener("click", () => {
+    if (filterRekapUjian) filterRekapUjian.value = "";
+    if (filterRekapKelas) filterRekapKelas.value = "";
+    renderRekapTable();
+});
 
 function getFilteredRekap() {
     const fUjian = filterRekapUjian?.value || "";
